@@ -1,0 +1,6 @@
+@LearnEmbbedingAPI_HostAddress = http://localhost:5223
+
+GET {{LearnEmbbedingAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
