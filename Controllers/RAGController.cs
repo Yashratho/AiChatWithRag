@@ -8,10 +8,12 @@ namespace LearnEmbbedingAPI.Controllers
     public class RagController : ControllerBase
     {
         private readonly RagService _ragService;
+        private readonly JobSearchService _jobSearchService;
 
-        public RagController(RagService ragService)
+        public RagController(RagService ragService, JobSearchService jobSearchService)
         {
             _ragService = ragService;
+            _jobSearchService = jobSearchService;
         }
 
         // Upload & process PDF
@@ -64,6 +66,33 @@ namespace LearnEmbbedingAPI.Controllers
             try
             {
                 var result = await _ragService.Ask(question);
+                return Ok(result);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [HttpGet("jobs/search")]
+        public async Task<IActionResult> SearchJobs(
+            [FromQuery] string location,
+            [FromQuery] int? documentId,
+            [FromQuery] string? keywords,
+            [FromQuery] int page = 1)
+        {
+            if (string.IsNullOrWhiteSpace(location))
+            {
+                return BadRequest(new { message = "Location is required." });
+            }
+
+            try
+            {
+                var result = await _jobSearchService.SearchJobsAsync(location, documentId, keywords, page);
                 return Ok(result);
             }
             catch (InvalidOperationException ex)
